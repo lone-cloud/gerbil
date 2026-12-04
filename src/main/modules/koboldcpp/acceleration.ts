@@ -3,6 +3,7 @@ import { platform } from 'node:process';
 
 import { get as getConfig } from '@/main/modules/config';
 import type { AccelerationOption, AccelerationSupport } from '@/types';
+import type { GPUDevice } from '@/types/hardware';
 import { pathExists } from '@/utils/node/fs';
 import { safeExecute, tryExecute } from '@/utils/node/logging';
 
@@ -12,6 +13,15 @@ import { getCurrentBinaryInfo } from './backend';
 const accelerationSupportCache = new Map<string, AccelerationSupport>(),
   availableAccelerationsCache = new Map<string, AccelerationOption[]>(),
   CPU_LABEL = platform === 'darwin' ? 'Metal' : 'CPU';
+
+const filterIntegratedGPUs = (devices: readonly GPUDevice[], ignoreIGPUs: boolean) => {
+  if (!ignoreIGPUs) {
+    return devices;
+  }
+
+  const discreteDevices = devices.filter((device) => !device.isIntegrated);
+  return discreteDevices.length > 0 ? discreteDevices : devices;
+};
 
 async function detectAccelerationSupportFromPath(koboldBinaryPath: string) {
   const cached = accelerationSupportCache.get(koboldBinaryPath);
@@ -120,9 +130,7 @@ export async function getAvailableAccelerations(includeDisabled = false) {
     }
 
     if (accelerationSupport.rocm) {
-      const devices = ignoreIGPUs
-          ? hardwareCapabilities.rocm.devices.filter((d) => !d.isIntegrated)
-          : hardwareCapabilities.rocm.devices,
+      const devices = filterIntegratedGPUs(hardwareCapabilities.rocm.devices, ignoreIGPUs),
         isSupported = devices.length > 0;
       if (isSupported || includeDisabled) {
         accelerations.push({
@@ -135,9 +143,7 @@ export async function getAvailableAccelerations(includeDisabled = false) {
     }
 
     if (accelerationSupport.vulkan) {
-      const devices = ignoreIGPUs
-          ? hardwareCapabilities.vulkan.devices.filter((d) => !d.isIntegrated)
-          : hardwareCapabilities.vulkan.devices,
+      const devices = filterIntegratedGPUs(hardwareCapabilities.vulkan.devices, ignoreIGPUs),
         isSupported = devices.length > 0;
       if (isSupported || includeDisabled) {
         accelerations.push({

@@ -114,24 +114,20 @@ export const createHardwareItems = (hardwareInfo: HardwareInfo, ignoreIGPUs = tr
       }
       const includeGpu = (gpu: GPUDevice) => !ignoreIGPUs || !gpu.isIntegrated;
 
-      if (gpuCapabilities.vulkan.devices.length > 0) {
-        for (const gpu of gpuCapabilities.vulkan.devices) {
-          if (includeGpu(gpu)) {
-            discreteGPUs.push({
-              isIntegrated: gpu.isIntegrated,
-              name: gpu.isIntegrated ? gpu.name : formatDeviceName(gpu.name),
-            });
-          }
+      for (const gpu of gpuCapabilities.vulkan.devices) {
+        if (includeGpu(gpu)) {
+          discreteGPUs.push({
+            isIntegrated: gpu.isIntegrated,
+            name: gpu.isIntegrated ? gpu.name : formatDeviceName(gpu.name),
+          });
         }
       }
-      if (gpuCapabilities.rocm.devices.length > 0) {
-        for (const gpu of gpuCapabilities.rocm.devices) {
-          if (includeGpu(gpu)) {
-            discreteGPUs.push({
-              isIntegrated: gpu.isIntegrated,
-              name: gpu.isIntegrated ? gpu.name : formatDeviceName(gpu.name),
-            });
-          }
+      for (const gpu of gpuCapabilities.rocm.devices) {
+        if (includeGpu(gpu)) {
+          discreteGPUs.push({
+            isIntegrated: gpu.isIntegrated,
+            name: gpu.isIntegrated ? gpu.name : formatDeviceName(gpu.name),
+          });
         }
       }
 
