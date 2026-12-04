@@ -101,6 +101,8 @@ async function resolveModelPaths(args: string[]) {
       '--sdlora',
       '--mmproj',
       '--whispermodel',
+      '--transcribemodel',
+      '--transcribealigner',
       '--draftmodel',
       '--ttsmodel',
       '--ttswavtokenizer',

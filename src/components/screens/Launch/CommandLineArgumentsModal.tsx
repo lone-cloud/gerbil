@@ -270,6 +270,14 @@ const UI_COVERED_ARGS = new Set([
       type: 'int',
     },
     {
+      aliases: ['--no-op-offload', '-noo'],
+      category: 'Advanced',
+      description:
+        'GGUF models only. Disable offloading host tensor operations to the GPU. Model layer and KV cache offloading are controlled separately.',
+      flag: '--noopoffload',
+      type: 'boolean',
+    },
+    {
       aliases: ['--lazymode'],
       category: 'Advanced',
       choices: ['auto', 'on', 'off'],
@@ -388,7 +396,7 @@ const UI_COVERED_ARGS = new Set([
       category: 'Advanced',
       default: 'None',
       description:
-        'Enter a password required to use this instance. This key will be required for all text endpoints. Image endpoints are not secured. Can also be set with env var KCPP_PASSWORD.',
+        'Require a Bearer API key for generation endpoints and disable NoScript mode. Can also be set with env var KCPP_PASSWORD.',
       flag: '--password',
       metavar: '[API key]',
     },
@@ -445,7 +453,7 @@ const UI_COVERED_ARGS = new Set([
       metavar: '[filename]',
     },
     {
-      aliases: ['--draft-max', '--draft-n'],
+      aliases: ['--draft-max', '--draft-n', '--spec-draft-n-max'],
       category: 'Speculative Decoding',
       default: 8,
       description: 'How many tokens to draft per chunk before verifying results',
@@ -483,6 +491,13 @@ const UI_COVERED_ARGS = new Set([
         'How many tokens to generate by default, if not specified. Must be smaller than context size. Usually, your frontend GUI will override this.',
       flag: '--defaultgenamt',
       type: 'int',
+    },
+    {
+      category: 'Performance',
+      description:
+        'Disables MMQ, only used for the CUDA backend. This flag may be removed in future.',
+      flag: '--nommq',
+      type: 'boolean',
     },
     {
       category: 'Performance',
@@ -774,6 +789,14 @@ const UI_COVERED_ARGS = new Set([
       type: 'int',
     },
     {
+      category: 'BeaverNet Worker',
+      default: '',
+      description:
+        'Sets your BeaverNet provider API key and enables the embedded BeaverNet worker.',
+      flag: '--beavernetkey',
+      metavar: '[apikey]',
+    },
+    {
       category: 'Image Generation',
       default: 0,
       description:
@@ -895,11 +918,19 @@ const UI_COVERED_ARGS = new Set([
       metavar: '[filename]',
     },
     {
+      aliases: ['--whispermodel'],
       category: 'Audio',
       default: '',
       description:
-        'Specify a Whisper .bin for speech-to-text or a SheetSage2 .gguf for music-to-ABC transcription.',
-      flag: '--whispermodel',
+        'Specify a Whisper .bin or Audio.cpp ASR .gguf for speech-to-text, or a SheetSage2 .gguf for music-to-ABC transcription.',
+      flag: '--transcribemodel',
+      metavar: '[filename]',
+    },
+    {
+      category: 'Audio',
+      default: '',
+      description: 'Optional Qwen3 or MMS Forced Aligner GGUF used for word timestamps.',
+      flag: '--transcribealigner',
       metavar: '[filename]',
     },
     {
@@ -916,9 +947,10 @@ const UI_COVERED_ARGS = new Set([
       type: 'boolean',
     },
     {
+      aliases: ['--ttsmmproj'],
       category: 'Audio',
       default: '',
-      description: 'Specify the WavTokenizer GGUF model.',
+      description: 'Specify the extra TTS GGUF (WavTokenizer or audio projector).',
       flag: '--ttswavtokenizer',
       metavar: '[filename]',
     },

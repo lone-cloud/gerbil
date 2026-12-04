@@ -29,6 +29,8 @@ export type ModelParamType =
   | 'sdlora'
   | 'mmproj'
   | 'whispermodel'
+  | 'transcribemodel'
+  | 'transcribealigner'
   | 'draftmodel'
   | 'ttsmodel'
   | 'ttswavtokenizer'
