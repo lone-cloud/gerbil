@@ -3,6 +3,7 @@ import type { CSSVariablesResolver } from '@mantine/core';
 
 export const theme = createTheme({
   black: '#101113',
+  cursorType: 'pointer',
   primaryColor: 'brand',
   colors: {
     // Steel-blue: technical, enthusiast-grade — vibrant but cooler than Mantine default

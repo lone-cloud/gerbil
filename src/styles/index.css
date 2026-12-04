@@ -38,6 +38,10 @@
   background-color: var(--mantine-color-gray-2);
 }
 
+.mantine-Select-input[readonly] {
+  cursor: pointer;
+}
+
 /* Custom scrollbars */
 /* Firefox */
 * {
